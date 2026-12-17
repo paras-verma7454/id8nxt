@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import type { TooltipContentProps } from "recharts";
 import type { SeriesPoint } from "@/lib/types";
 import {
   formatCompact,
@@ -29,19 +30,10 @@ const CHART_RED = "#b42318";
 const GRID = "#eceef2";
 const AXIS = "#667085";
 
-interface TooltipItem {
-  payload: SeriesPoint;
-}
-
-function ChartTooltip({
-  active,
-  payload,
-}: {
-  active?: boolean;
-  payload?: TooltipItem[];
-}) {
+function ChartTooltip({ active, payload }: TooltipContentProps) {
   if (!active || !payload || payload.length === 0) return null;
-  const point = payload[0].payload;
+  const point = payload[0].payload as SeriesPoint | undefined;
+  if (!point) return null;
 
   return (
     <div className="chart-tooltip">
@@ -118,15 +110,7 @@ export function TrendCharts({ series }: { series: SeriesPoint[] }) {
               <CartesianGrid stroke={GRID} vertical={false} />
               <XAxis dataKey="date" hide />
               <YAxis hide domain={[0, "auto"]} />
-              <Tooltip
-                content={(props) => (
-                  <ChartTooltip
-                    active={props.active}
-                    payload={props.payload as unknown as TooltipItem[] | undefined}
-                  />
-                )}
-                cursor={{ stroke: AXIS, strokeDasharray: "3 3" }}
-              />
+              <Tooltip content={ChartTooltip} cursor={{ stroke: AXIS, strokeDasharray: "3 3" }} />
               <Area
                 type="monotone"
                 dataKey="requests"
@@ -165,15 +149,7 @@ export function TrendCharts({ series }: { series: SeriesPoint[] }) {
                 minTickGap={24}
               />
               <YAxis hide domain={[0, "auto"]} />
-              <Tooltip
-                content={(props) => (
-                  <ChartTooltip
-                    active={props.active}
-                    payload={props.payload as unknown as TooltipItem[] | undefined}
-                  />
-                )}
-                cursor={{ stroke: AXIS, strokeDasharray: "3 3" }}
-              />
+              <Tooltip content={ChartTooltip} cursor={{ stroke: AXIS, strokeDasharray: "3 3" }} />
               <Line
                 type="monotone"
                 dataKey="errorRate"

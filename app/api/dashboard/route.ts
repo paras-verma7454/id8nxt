@@ -1,40 +1,23 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { NextResponse } from "next/server";
-import { cleanUsage } from "@/lib/clean";
+import { loadUsage, type UsageData } from "@/lib/data-source";
 import { buildDashboard } from "@/lib/aggregate";
 import {
   CANONICAL_SERVICES,
   type ApiError,
-  type CleanRow,
-  type DataNote,
   type ErrorCode,
   type ServiceName,
 } from "@/lib/types";
 
-const DATA_PATH = path.join(process.cwd(), "data", "service-usage.json");
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-interface CachedData {
-  rows: CleanRow[];
-  notes: DataNote[];
-}
+// Loaded and cleaned once per process in production. In dev and tests it is
+// re-read per request, so edits to the data file apply without a restart.
+// Lazy loading keeps a missing file a 500 response instead of an import crash.
+let cache: UsageData | null = null;
 
-// The file is loaded and cleaned once per process, lazily so a missing or
-// corrupt file becomes a 500 response instead of an import-time crash.
-let cache: CachedData | null = null;
-
-function loadData(): CachedData {
-  const raw: unknown = JSON.parse(readFileSync(DATA_PATH, "utf8"));
-  if (!Array.isArray(raw)) {
-    // cleanUsage treats non-arrays as empty; a corrupt file must be a 500.
-    throw new Error("service-usage.json must contain an array of records");
-  }
-  return cleanUsage(raw);
-}
-
-function getData(): CachedData {
-  if (cache === null) cache = loadData();
+function getData(): UsageData {
+  if (process.env.NODE_ENV !== "production") return loadUsage();
+  if (cache === null) cache = loadUsage();
   return cache;
 }
 
@@ -65,7 +48,7 @@ function clamp(value: string, min: string, max: string): string {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  let data: CachedData;
+  let data: UsageData;
   try {
     data = getData();
   } catch {

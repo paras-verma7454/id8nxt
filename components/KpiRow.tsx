@@ -18,7 +18,11 @@ export function KpiRow({ kpis }: { kpis: DashboardKpis }) {
           <p className="kpi-value">{formatPercent(errorRate.value)}</p>
           <p className="kpi-sub">{formatInt(errorRate.errors)} errors this window</p>
           <Delta value={errorRate.deltaPp} unit="pp" tone="invert" />
-          {errorRate.worst && <p className="kpi-foot">Highest: {errorRate.worst.service}</p>}
+          {errorRate.worst && (
+            <p className="kpi-foot">
+              Highest: {errorRate.worst.service} {formatPercent(errorRate.worst.value)}
+            </p>
+          )}
         </article>
 
         <article className="kpi card">

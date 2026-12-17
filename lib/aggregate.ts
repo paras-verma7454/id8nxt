@@ -168,9 +168,9 @@ export function buildDashboard(
     }
   }
 
-  // One series point per date in the window; empty when nothing matched.
+  // One series point per date in the window, zero-filled when a day has no rows.
   const series: SeriesPoint[] = [];
-  if (ordered && days > 0 && windowRows.length > 0) {
+  if (ordered && days > 0) {
     for (let i = 0; i < days; i++) {
       const date = addDays(from, i);
       const dayRows = windowRows.filter((row) => row.date === date);

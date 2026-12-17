@@ -10,7 +10,7 @@ import { ServiceTable } from "@/components/ServiceTable";
 import { TrendCharts } from "@/components/TrendCharts";
 import { shiftIsoDate } from "@/components/format";
 
-const DEFAULT_RANGE: RangeDays = 30;
+const DEFAULT_RANGE: RangeDays = 14;
 
 function isDashboardResponse(value: unknown): value is DashboardResponse {
   if (typeof value !== "object" || value === null) return false;
@@ -70,6 +70,7 @@ export default function Page() {
     setError(null);
 
     fetch(`/api/dashboard${query ? `?${query}` : ""}`, {
+      cache: "no-store",
       signal: controller.signal,
       headers: { Accept: "application/json" },
     })
@@ -103,7 +104,9 @@ export default function Page() {
     return () => controller.abort();
   }, [service, rangeDays, retryToken]);
 
-  const empty = data ? data.services.length === 0 || data.series.length === 0 : false;
+  const empty = data
+    ? data.services.length === 0 || data.services.every((service) => service.requests === 0)
+    : false;
 
   const controls = (
     <Controls

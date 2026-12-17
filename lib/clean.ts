@@ -110,6 +110,8 @@ function parseRecord(value: unknown): CleanRow | null {
   if (!isNonEmptyString(record.region)) return null;
   if (!isCount(record.requests)) return null;
   if (!isCount(record.errors)) return null;
+  // Cross-field sanity: a service cannot fail more requests than it served.
+  if (record.errors > record.requests) return null;
   if (!isP95(record.p95_ms)) return null;
   if (!isCost(record.cost_usd)) return null;
 
@@ -154,6 +156,24 @@ function logDistance(requests: number, reference: number | null): number {
   if (reference === 0) return requests === 0 ? 0 : Number.POSITIVE_INFINITY;
   if (requests === 0) return Number.POSITIVE_INFINITY;
   return Math.abs(Math.log(requests / reference));
+}
+
+/** Most common region for a service; keeps a reassigned row attributable. */
+function modalRegion(records: CleanRow[], service: ServiceName): string | null {
+  const counts = new Map<string, number>();
+  for (const row of records) {
+    if (row.service !== service) continue;
+    counts.set(row.region, (counts.get(row.region) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  let bestCount = 0;
+  for (const [region, count] of counts) {
+    if (count > bestCount || (count === bestCount && best !== null && region < best)) {
+      best = region;
+      bestCount = count;
+    }
+  }
+  return best;
 }
 
 // ---------------------------------------------------------------------------
@@ -282,7 +302,11 @@ function resolveCollisions(records: CleanRow[]): CollisionOutcome {
       if (target === null) {
         dropped.push(loser);
       } else {
-        const moved: CleanRow = { ...loser, service: target };
+        const moved: CleanRow = {
+          ...loser,
+          service: target,
+          region: modalRegion(records, target) ?? loser.region,
+        };
         taken.add(target);
         reassigned.push(moved);
         kept.push(moved);

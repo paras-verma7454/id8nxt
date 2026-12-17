@@ -33,6 +33,7 @@ function compare(a: ServiceStat, b: ServiceStat, sort: SortState): number {
 }
 
 function Sparkline({ values }: { values: number[] }) {
+  if (values.length < 2) return null;
   const width = 120;
   const height = 26;
   const pad = 2;

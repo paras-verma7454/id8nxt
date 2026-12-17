@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "@/app/api/dashboard/route";
+import { parseUsage } from "@/lib/data-source";
 import type { ApiError, DashboardResponse } from "@/lib/types";
 
 const BASE = "http://localhost/api/dashboard";
@@ -48,5 +49,30 @@ describe("GET /api/dashboard", () => {
     expect(payload.services).toHaveLength(1);
     expect(payload.services[0].name).toBe("search");
     expect(payload.series.length).toBe(payload.window.days);
+  });
+});
+
+describe("parseUsage", () => {
+  it("rejects a corrupt (non-array) data file", () => {
+    expect(() => parseUsage({})).toThrow(/array/i);
+    expect(() => parseUsage(null)).toThrow(/array/i);
+    expect(() => parseUsage("nope")).toThrow(/array/i);
+  });
+
+  it("cleans records from an array", () => {
+    const { rows, notes } = parseUsage([
+      {
+        date: "2026-10-01",
+        service: "auth-api",
+        region: "ap-south-1",
+        requests: 10,
+        errors: 1,
+        p95_ms: 50,
+        cost_usd: 1,
+      },
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].service).toBe("auth-api");
+    expect(notes).toEqual([]);
   });
 });

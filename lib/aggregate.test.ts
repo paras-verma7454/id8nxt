@@ -116,7 +116,7 @@ describe("buildDashboard", () => {
     expect(outside.kpis.slowestResponse.deltaPct).toBeNull();
   });
 
-  it("returns zeros and empty series for an empty window", () => {
+  it("returns zeros and a zero-filled series for an empty window", () => {
     const rows = [makeRow({ date: day(0), service: "auth-api" })];
 
     const response = buildDashboard(rows, [], { service: null, from: day(5), to: day(6) });
@@ -128,7 +128,11 @@ describe("buildDashboard", () => {
     expect(response.kpis.slowestResponse.valueMs).toBeNull();
     expect(response.kpis.slowestResponse.worst).toBeNull();
     expect(response.kpis.spend.top).toBeNull();
-    expect(response.series).toEqual([]);
+    // The series contract holds for every day in the window, zero-filled.
+    expect(response.series).toHaveLength(response.window.days);
+    expect(
+      response.series.every((point) => point.requests === 0 && point.errors === 0 && point.spend === 0)
+    ).toBe(true);
   });
 
   it("breaks slowest-response ties by error rate, then by name", () => {

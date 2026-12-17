@@ -116,6 +116,8 @@ function alertLine(rows: CleanRow[], latest: string): BriefLine | null {
       const errors = sumBy(dayRows, (row) => row.errors);
       dailyRates.push(requests > 0 ? errors / requests : 0);
     }
+    // Require a real baseline before alerting; one or two days is noise, not a baseline.
+    if (dailyRates.length < 7) continue;
     const baseline = median(dailyRates);
     if (baseline <= 0) continue;
 

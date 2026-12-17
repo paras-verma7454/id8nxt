@@ -2,7 +2,7 @@
 
 One page plus one API route over thirty days of service usage, built for an operations lead's ten-minute morning check: what needs attention, what's slow, and what it costs.
 
-![The dashboard running against the sample data](docs/dashboard.jpg)
+![The dashboard running against the sample data](docs/preview.jpg)
 
 Stack: Next.js 16 (App Router), TypeScript, plain CSS, Vitest, and Recharts for the trend charts. No database, no auth.
 
@@ -23,7 +23,7 @@ npm run dev
 Open http://localhost:3000.
 
 ```
-npm test        # 25 tests
+npm test        # 27 tests
 npm run build   # production build (then npm start)
 ```
 
@@ -75,7 +75,7 @@ Invalid records (bad dates, non-numeric counts, unknown services) would be dropp
 
 ## Tests
 
-25 tests across three files:
+27 tests across three files:
 - `lib/clean.test.ts` - duplicate collapse, reassignment, the no-duplicate-keys invariant, null latency and negative cost retention, invalid records, and a run against the real data file (240 rows after cleaning).
 - `lib/aggregate.test.ts` - weighted error rate, percentage-point deltas, empty windows, tie-breaks, brief ranking and zero baselines.
 - `lib/api.test.ts` - 400s for bad input, clamping, and service filtering.
