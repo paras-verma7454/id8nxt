@@ -5,7 +5,7 @@ Shared types live in `lib/types.ts`; the API response shape is `DashboardRespons
 
 ## 0. Ground rules
 
-- Stack: Next.js 15 (App Router), TypeScript, plain CSS, Vitest. No chart library, no UI library.
+- Stack: Next.js 16 (App Router), TypeScript, plain CSS, Vitest. No UI library; the trend charts use Recharts.
 - Data: `data/service-usage.json` (committed copy of the provided file).
 - Dates are ISO strings (`YYYY-MM-DD`) compared lexicographically. Never `new Date(string)`.
   If a day number is needed, use `Date.UTC(y, m - 1, d)`.
@@ -104,8 +104,8 @@ controls (service select, 7/14/30 presets) -> service table.
 
 - Three primary KPI cards: Error rate (with absolute error count), Slowest response,
   Spend. Requests is a smaller context stat, not a fourth equal card.
-- Chart: two stacked SVG mini-charts sharing an x-axis: daily requests (area) and daily
-  error rate (line). Separate scales, no dual axis.
+- Chart: two stacked charts sharing an x-axis via matched margins, rendered with Recharts:
+  daily requests (area) and daily error rate (line). Separate scales, no dual axis.
 - Copy: plain language. Never show "p95" in UI text.
 - Delta color: error rate up and slowest response up = red; spend up = amber; requests
   neutral gray (warning style only when down more than 20%).

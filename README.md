@@ -4,7 +4,7 @@ One page plus one API route over thirty days of service usage, built for an oper
 
 ![The dashboard running against the sample data](docs/screenshot.jpg)
 
-Stack: Next.js 16 (App Router), TypeScript, plain CSS, Vitest. No database, no auth, no chart library.
+Stack: Next.js 16 (App Router), TypeScript, plain CSS, Vitest, and Recharts for the trend charts. No database, no auth.
 
 ## Run it
 
