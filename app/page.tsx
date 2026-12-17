@@ -160,7 +160,11 @@ export default function Page() {
               <KpiRow kpis={data.kpis} />
               <TrendCharts series={data.series} />
               {controls}
-              <ServiceTable services={data.services} windowRange={data.window} />
+              <ServiceTable
+                services={data.services}
+                windowRange={data.window}
+                onSelectService={setService}
+              />
             </>
           )}
         </div>

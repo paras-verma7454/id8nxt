@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ServiceStat } from "@/lib/types";
+import type { ServiceName, ServiceStat } from "@/lib/types";
 import { formatDateRange, formatDuration, formatInt, formatMoney, formatPercent } from "./format";
 
 type SortKey = "errorRate" | "p95Ms" | "spend";
@@ -63,9 +63,10 @@ function Sparkline({ values }: { values: number[] }) {
 interface ServiceTableProps {
   services: ServiceStat[];
   windowRange: { from: string; to: string; days: number };
+  onSelectService: (service: ServiceName) => void;
 }
 
-export function ServiceTable({ services, windowRange }: ServiceTableProps) {
+export function ServiceTable({ services, windowRange, onSelectService }: ServiceTableProps) {
   const [sort, setSort] = useState<SortState>({ key: "errorRate", direction: "desc" });
 
   const toggleSort = (key: SortKey) => {
@@ -127,8 +128,24 @@ export function ServiceTable({ services, windowRange }: ServiceTableProps) {
               </tr>
             ) : (
               sorted.map((service) => (
-                <tr key={service.name}>
-                  <th scope="row">{service.name}</th>
+                <tr
+                  key={service.name}
+                  className="row-clickable"
+                  onClick={() => onSelectService(service.name)}
+                >
+                  <th scope="row">
+                    <button
+                      type="button"
+                      className="row-button"
+                      aria-label={`Filter the dashboard to ${service.name}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onSelectService(service.name);
+                      }}
+                    >
+                      {service.name}
+                    </button>
+                  </th>
                   <td className="num">{formatInt(service.requests)}</td>
                   <td className="num">{formatPercent(service.errorRate)}</td>
                   <td className="num">

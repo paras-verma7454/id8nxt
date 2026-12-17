@@ -759,6 +759,34 @@ tbody tr:hover {
   background: var(--surface-2);
 }
 
+tbody tr.row-clickable {
+  cursor: pointer;
+}
+
+tbody tr.row-clickable:hover {
+  background: var(--accent-soft);
+}
+
+.row-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row-button:hover {
+  text-decoration: underline;
+}
+
+.row-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
