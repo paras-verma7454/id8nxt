@@ -2,7 +2,7 @@
 
 One page plus one API route over thirty days of service usage, built for an operations lead's ten-minute morning check: what needs attention, what's slow, and what it costs.
 
-![The dashboard running against the sample data](docs/screenshot.jpg)
+![The dashboard running against the sample data](docs/dashboard.jpg)
 
 Stack: Next.js 16 (App Router), TypeScript, plain CSS, Vitest, and Recharts for the trend charts. No database, no auth.
 
